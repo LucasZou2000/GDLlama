@@ -270,7 +270,7 @@ endif()
 # ============================================================================
 set(CMAKE_INSTALL_PREFIX ${CMAKE_CURRENT_SOURCE_DIR}/install)
 
-if (LLAMA_VULKAN OR LLAMA_METAL)
+if (GGML_VULKAN OR GGML_CUDA OR GGML_METAL OR LLAMA_VULKAN OR LLAMA_CUDA OR LLAMA_METAL)
   set(LLM_LIB_INSTALL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/install/gpu/addons/godot_llm)
   message(STATUS "Configuring GPU build install to: ${LLM_LIB_INSTALL_DIR}")
 else()
@@ -293,11 +293,25 @@ install(TARGETS ${LIB_NAME}
 )
 
 # Install shared library dependencies
+if (GGML_VULKAN OR LLAMA_VULKAN)
+  set(GGML_VULKAN_INSTALL "$<TARGET_FILE:ggml-vulkan>")
+else()
+  set(GGML_VULKAN_INSTALL "")
+endif()
+
+if (GGML_CUDA OR LLAMA_CUDA)
+  set(GGML_CUDA_INSTALL "$<TARGET_FILE:ggml-cuda>")
+else()
+  set(GGML_CUDA_INSTALL "")
+endif()
+
 install(FILES
   $<TARGET_FILE:ggml-base>
   $<TARGET_FILE:ggml>
   $<TARGET_FILE:ggml-cpu>
   $<TARGET_FILE:llama>
+  ${GGML_VULKAN_INSTALL}
+  ${GGML_CUDA_INSTALL}
   DESTINATION ${LLM_LIB_INSTALL_DIR}/bin
 )
 
